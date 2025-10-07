@@ -1,0 +1,35 @@
+# Ignore Python virtual envs
+.venv/
+__pycache__/
+
+# Ignore Docker volumes and data
+data/
+*/data/
+apps/data/
+dashboard/data/
+
+# Ignore Grafana and other runtime files
+*.db
+*.sqlite
+*.log
+*.pid
+*.sock
+*.tmp
+
+# Ignore certificates and secrets
+certs/
+*.pem
+*.crt
+*.key
+*.csr
+vhost.d/
+
+# Ignore IDE/editor metadata
+.vscode/
+.idea/
+*.swp
+
+# Ignore OS metadata
+.DS_Store
+Thumbs.db
+

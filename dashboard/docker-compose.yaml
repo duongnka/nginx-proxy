@@ -1,0 +1,18 @@
+services:
+  portainer:
+    container_name: portainer
+    restart: unless-stopped:latest
+    image: portainer/portainer-ce
+    environment:
+      VIRTUAL_HOST: portainer.127.0.0.1.nip.io
+      VIRTUAL_PORT: 9000
+    volumes:
+      - ./data:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - webproxy
+
+networks:
+  webproxy:
+    external: true
+    

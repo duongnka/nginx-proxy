@@ -1,0 +1,65 @@
+
+
+services:
+  nginx-proxy:
+    image: nginxproxy/nginx-proxy
+    container_name: nginx-proxy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - html:/usr/share/nginx/html
+      - conf:/etc/nginx/conf.d
+      - vhost:/etc/nginx/vhost.d
+      - certs:/etc/nginx/certs:ro
+      - htpasswd:/etc/nginx/htpasswd:ro
+      - /var/run/docker.sock:/tmp/docker.sock:ro
+    networks:
+      - webproxy
+    logging:
+      driver: json-file
+      options:
+        max-size: 4m
+        max-file: 10
+
+  acme-companion:
+    image: nginxproxy/acme-companion
+    container_name: nginx-proxy-acme
+    environment:
+      DEFAULT_EMAIL: duongnka@homecredit.vn
+    volumes_from:
+      - nginx-proxy
+    volumes:
+      - certs:/etc/nginx/certs:rw
+      - acme:/etc/acme.sh
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - webproxy
+    logging:
+      driver: json-file
+      options:
+        max-size: 2m
+        max-file: 10
+
+  cdn:
+    image: nginx:alpine
+    container_name: cdn
+    restart: always
+    environment:
+      - VIRTUAL_HOST=cdn.127.0.0.1.nip.io
+    volumes:
+      - ./data/static:/usr/share/nginx/html:ro
+    networks:
+      - webproxy
+
+networks:
+  webproxy:
+    external: true
+
+volumes:
+  htpasswd:
+  vhost:
+  conf:
+  certs:
+  acme:
+  html:
